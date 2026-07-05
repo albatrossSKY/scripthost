@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScriptHost ⚡ Instant API & UI</title>
+  <!-- Google Fonts: Outfit & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          },
+          colors: {
+            dark: {
+              950: '#06070a',
+              900: '#0d0f14',
+              800: '#171923',
+              700: '#25293c',
+              600: '#333852',
+            },
+            accent: {
+              purple: '#8b5cf6',
+              violet: '#7c3aed',
+              cyan: '#06b6d4',
+              pink: '#ec4899',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Style Rules -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark-950 text-slate-100 min-h-screen font-sans overflow-hidden flex flex-col">
+
+  <!-- Main Glow Effects -->
+  <div class="fixed top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-accent-purple/10 blur-[120px] pointer-events-none"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-accent-cyan/10 blur-[120px] pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-dark-900/60 backdrop-blur-md px-6 py-4 flex items-center justify-between z-10">
+    <div class="flex items-center space-x-3">
+      <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-accent-purple via-accent-pink to-accent-cyan bg-clip-text text-transparent flex items-center gap-2">
+        ScriptHost <span class="animate-pulse">⚡</span>
+      </span>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+        <span class="text-xs text-slate-400 font-medium font-mono" id="script-label">loading script...</span>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4">
+      <a href="/docs" target="_blank" class="text-xs font-mono font-semibold px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 transition duration-200">
+        API Docs (Swagger)
+      </a>
+      <span class="text-xs font-mono text-slate-500 border border-slate-800/50 px-2 py-1 rounded">v0.1.0</span>
+    </div>
+  </header>
+
+  <!-- Container -->
+  <div class="flex-1 flex overflow-hidden relative">
+    
+    <!-- Sidebar: Function List -->
+    <aside class="w-80 border-r border-slate-800/80 bg-dark-900/40 backdrop-blur-sm flex flex-col z-10">
+      <div class="p-4 border-b border-slate-800/50">
+        <div class="relative">
+          <input type="text" id="search-input" placeholder="Search functions..." 
+                 class="w-full bg-dark-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-purple/50 focus:border-accent-purple transition placeholder-slate-500">
+          <div class="absolute right-3.5 top-3 text-slate-500">
+            <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex-1 overflow-y-auto p-3 space-y-1.5" id="function-list">
+        <!-- Rendered dynamically -->
+        <div class="animate-pulse space-y-2 p-2">
+          <div class="h-10 bg-slate-800/50 rounded-lg"></div>
+          <div class="h-10 bg-slate-800/50 rounded-lg"></div>
+          <div class="h-10 bg-slate-800/50 rounded-lg"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-dark-950/30">
+      
+      <!-- Content Window -->
+      <div class="flex-1 overflow-y-auto p-8 flex flex-col" id="main-panel">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center text-center max-w-xl mx-auto space-y-6">
+          <div class="h-20 w-20 rounded-3xl bg-gradient-to-tr from-accent-purple to-accent-pink p-0.5 flex items-center justify-center shadow-lg shadow-accent-purple/20">
+            <div class="h-full w-full bg-dark-950 rounded-3xl flex items-center justify-center">
+              <span class="text-4xl">⚡</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">ScriptHost Playground</h2>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Select a function from the sidebar to inspect its arguments, upload assets, run calculations, and watch console outputs execute in real time.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-4 w-full text-left pt-4">
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <h3 class="text-xs font-mono font-bold text-accent-cyan uppercase tracking-wider mb-1">REST API</h3>
+              <p class="text-xs text-slate-400">All script functions are mapped to high-speed endpoints automatically.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <h3 class="text-xs font-mono font-bold text-accent-pink uppercase tracking-wider mb-1">Slack Integrations</h3>
+              <p class="text-xs text-slate-400">Trigger functions and get output back to Slack channel webhook.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Function Run Form Container -->
+        <div id="function-container" class="hidden flex-1 flex flex-col space-y-6">
+          <!-- Function Header -->
+          <div class="border-b border-slate-800/80 pb-5">
+            <div class="flex items-center space-x-3 mb-2">
+              <h2 id="function-title" class="text-2xl font-bold text-white font-mono">function_name</h2>
+              <span class="text-xs font-bold font-mono px-2 py-0.5 rounded bg-accent-purple/20 text-accent-purple border border-accent-purple/30 uppercase">POST</span>
+            </div>
+            <p id="function-desc" class="text-slate-400 text-sm max-w-3xl leading-relaxed">
+              Function description docstring extracted dynamically.
+            </p>
+          </div>
+
+          <!-- Form Parameters Grid -->
+          <form id="params-form" class="space-y-6 max-w-4xl" onsubmit="event.preventDefault();">
+            <div id="params-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Parameters rendered here dynamically -->
+            </div>
+
+            <!-- Run Action -->
+            <div class="pt-4 flex items-center space-x-4">
+              <button type="submit" id="run-btn" 
+                      class="px-6 py-3 rounded-xl bg-gradient-to-r from-accent-purple to-accent-pink text-white font-semibold shadow-lg shadow-accent-purple/20 hover:shadow-accent-purple/40 hover:brightness-110 active:scale-95 transition-all duration-200 flex items-center space-x-2">
+                <span>Run Function</span>
+                <svg class="h-4.5 w-4.5 animate-spin hidden" id="run-spinner" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Bottom Tabbed Panel (Terminal logs and results) -->
+      <section class="h-80 border-t border-slate-800/80 bg-dark-900/60 backdrop-blur-md flex flex-col z-10">
+        <!-- Tabs Header -->
+        <div class="flex items-center justify-between border-b border-slate-800/50 bg-dark-950/40 px-6">
+          <div class="flex space-x-6">
+            <button id="tab-terminal-btn" class="py-3.5 text-sm font-semibold border-b-2 border-accent-purple text-white focus:outline-none transition duration-200">
+              Terminal Log
+            </button>
+            <button id="tab-result-btn" class="py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none transition duration-200">
+              Result Viewer
+            </button>
+          </div>
+          <div class="flex items-center space-x-2 text-xs font-mono text-slate-500">
+            <span id="exec-time-label" class="hidden">Execution: 0.000s</span>
+            <button id="clear-console-btn" class="hover:text-slate-300 ml-2 focus:outline-none" title="Clear console">
+              Clear Console
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs Content -->
+        <div class="flex-1 overflow-hidden relative">
+          
+          <!-- Terminal Tab -->
+          <div id="tab-terminal" class="absolute inset-0 p-5 overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 selection:bg-accent-purple/30 selection:text-white bg-dark-950/80 flex flex-col">
+            <div id="console-output" class="whitespace-pre-wrap flex-1 space-y-1">
+<span class="text-slate-500">// Terminal initialized. Output logs will appear here.</span>
+            </div>
+          </div>
+
+          <!-- Result Tab -->
+          <div id="tab-result" class="absolute inset-0 p-5 overflow-y-auto hidden bg-dark-950/80 flex flex-col">
+            <div id="result-content" class="flex-1 flex flex-col items-center justify-center text-slate-400 text-sm text-center">
+              <div class="p-3 border border-dashed border-slate-800 rounded-xl max-w-sm">
+                No execution result yet. Click "Run Function" above to display calculations.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
